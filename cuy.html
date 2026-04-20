@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Voting Real-Time Permanent</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .hidden { display: none; }
+        .active-tab { border-bottom: 4px solid white; font-weight: bold; }
+        .candidate-card { transition: all 0.3s ease; }
+        .candidate-card:hover { transform: translateY(-10px); }
+        .photo-box { background: #f1f5f9; position: relative; overflow: hidden; height: 320px; }
+        .photo-box img { width: 100%; height: 100%; object-fit: cover; }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen">
+
+    <nav class="bg-indigo-900 text-white shadow-xl sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto flex justify-between items-center px-6 py-4">
+            <h1 class="font-black text-xl tracking-tighter">VOTE-CHAIN <span class="text-indigo-400">PRO</span></h1>
+            <div class="flex space-x-8 text-xs font-bold uppercase tracking-widest">
+                <button onclick="switchTab('voting')" id="btn-voting" class="py-2 active-tab">Bilik Suara</button>
+                <button onclick="switchTab('hasil')" id="btn-hasil" class="py-2">Dashboard Admin</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto p-6">
+
+        <section id="tab-voting" class="tab-content">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8" id="paslon-container">
+                <div onclick="castVote(0)" class="candidate-card bg-white rounded-3xl shadow-xl overflow-hidden cursor-pointer border-4 border-transparent hover:border-indigo-500">
+                    <div class="photo-box">
+                        <img id="display-img-0" src="https://via.placeholder.com/400x600?text=Paslon+1">
+                        <div class="absolute top-4 left-4 bg-indigo-600 text-white font-bold w-10 h-10 rounded-full flex items-center justify-center shadow-lg">01</div>
+                    </div>
+                    <div class="p-6 text-center">
+                        <h3 id="display-name-0" class="text-xl font-bold text-slate-800">Kandidat Satu</h3>
+                        <button class="mt-4 w-full bg-slate-900 text-white py-3 rounded-xl font-bold">COBLOS</button>
+                    </div>
+                </div>
+                <div onclick="castVote(1)" class="candidate-card bg-white rounded-3xl shadow-xl overflow-hidden cursor-pointer border-4 border-transparent hover:border-indigo-500">
+                    <div class="photo-box">
+                        <img id="display-img-1" src="https://via.placeholder.com/400x600?text=Paslon+2">
+                        <div class="absolute top-4 left-4 bg-indigo-600 text-white font-bold w-10 h-10 rounded-full flex items-center justify-center shadow-lg">02</div>
+                    </div>
+                    <div class="p-6 text-center">
+                        <h3 id="display-name-1" class="text-xl font-bold text-slate-800">Kandidat Dua</h3>
+                        <button class="mt-4 w-full bg-slate-900 text-white py-3 rounded-xl font-bold">COBLOS</button>
+                    </div>
+                </div>
+                <div onclick="castVote(2)" class="candidate-card bg-white rounded-3xl shadow-xl overflow-hidden cursor-pointer border-4 border-transparent hover:border-indigo-500">
+                    <div class="photo-box">
+                        <img id="display-img-2" src="https://via.placeholder.com/400x600?text=Paslon+3">
+                        <div class="absolute top-4 left-4 bg-indigo-600 text-white font-bold w-10 h-10 rounded-full flex items-center justify-center shadow-lg">03</div>
+                    </div>
+                    <div class="p-6 text-center">
+                        <h3 id="display-name-2" class="text-xl font-bold text-slate-800">Kandidat Tiga</h3>
+                        <button class="mt-4 w-full bg-slate-900 text-white py-3 rounded-xl font-bold">COBLOS</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-hasil" class="tab-content hidden">
+            <div id="auth-section" class="max-w-md mx-auto py-20 text-center">
+                <div class="bg-white p-8 rounded-2xl shadow-2xl">
+                    <h2 class="text-2xl font-bold mb-6">Sandi Petugas</h2>
+                    <input type="password" id="pass-input" class="w-full p-3 border rounded-xl mb-4 text-center outline-none focus:ring-2 focus:ring-indigo-500">
+                    <button onclick="login()" class="w-full bg-indigo-600 text-white py-3 rounded-xl font-bold">Masuk Dashboard</button>
+                </div>
+            </div>
+
+            <div id="admin-dashboard" class="hidden space-y-8">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border">
+                    <h3 class="font-bold mb-4 flex items-center text-slate-700">⚙️ Pengaturan Profil Paslon</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="space-y-2 p-4 bg-slate-50 rounded-xl">
+                            <label class="text-[10px] font-bold text-slate-500 uppercase">Paslon 01</label>
+                            <input type="text" id="edit-name-0" oninput="updateProfile(0)" placeholder="Nama Paslon" class="w-full p-2 text-sm border rounded">
+                            <input type="file" onchange="uploadPhoto(event, 0)" class="text-[10px] w-full">
+                        </div>
+                        <div class="space-y-2 p-4 bg-slate-50 rounded-xl">
+                            <label class="text-[10px] font-bold text-slate-500 uppercase">Paslon 02</label>
+                            <input type="text" id="edit-name-1" oninput="updateProfile(1)" placeholder="Nama Paslon" class="w-full p-2 text-sm border rounded">
+                            <input type="file" onchange="uploadPhoto(event, 1)" class="text-[10px] w-full">
+                        </div>
+                        <div class="space-y-2 p-4 bg-slate-50 rounded-xl">
+                            <label class="text-[10px] font-bold text-slate-500 uppercase">Paslon 03</label>
+                            <input type="text" id="edit-name-2" oninput="updateProfile(2)" placeholder="Nama Paslon" class="w-full p-2 text-sm border rounded">
+                            <input type="file" onchange="uploadPhoto(event, 2)" class="text-[10px] w-full">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2 bg-white p-8 rounded-2xl shadow-sm border min-h-[400px]">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="font-bold text-xl">Hasil Perolehan (Live)</h3>
+                            <button onclick="resetData()" class="text-xs bg-red-100 text-red-600 px-3 py-1 rounded-full font-bold">Reset Semua Data</button>
+                        </div>
+                        <canvas id="liveChart"></canvas>
+                    </div>
+                    <div class="bg-slate-900 rounded-2xl p-6 shadow-xl flex flex-col h-[400px]">
+                        <h3 class="text-white text-xs font-bold mb-4 border-b border-slate-700 pb-2">AUDIT LOG (RNG TOKEN)</h3>
+                        <div id="log-list" class="flex-1 overflow-y-auto text-[9px] font-mono text-green-400 space-y-2"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="loader" class="fixed inset-0 bg-slate-900/90 z-50 hidden flex-col items-center justify-center text-white">
+        <div class="animate-spin rounded-full h-12 w-12 border-t-4 border-indigo-500 mb-4"></div>
+        <p class="font-bold tracking-widest text-sm uppercase">Mencatat Suara ke Sistem...</p>
+    </div>
+
+    <script>
+        // --- DATA ENGINE (LOCAL STORAGE) ---
+        const DB_KEY = "PEMILU_2026_DATA";
+        const CONFIG_KEY = "PEMILU_2026_CONFIG";
+
+        let appData = JSON.parse(localStorage.getItem(DB_KEY)) || { votes: [0, 0, 0], logs: [] };
+        let appConfig = JSON.parse(localStorage.getItem(CONFIG_KEY)) || {
+            names: ["Kandidat Satu", "Kandidat Dua", "Kandidat Tiga"],
+            photos: [null, null, null]
+        };
+
+        let chart = null;
+
+        // --- INISIALISASI ---
+        window.onload = () => {
+            loadConfig();
+            initChart();
+            syncTabs();
+        };
+
+        function save() {
+            localStorage.setItem(DB_KEY, JSON.stringify(appData));
+            localStorage.setItem(CONFIG_KEY, JSON.stringify(appConfig));
+        }
+
+        // --- SINKRONISASI OTOMATIS ANTAR TAB ---
+        function syncTabs() {
+            window.addEventListener('storage', () => {
+                appData = JSON.parse(localStorage.getItem(DB_KEY));
+                appConfig = JSON.parse(localStorage.getItem(CONFIG_KEY));
+                loadConfig();
+                if(chart) {
+                    chart.data.datasets[0].data = appData.votes;
+                    chart.update();
+                }
+                renderLogs();
+            });
+        }
+
+        // --- FUNGSI VOTING ---
+        function castVote(index) {
+            const loader = document.getElementById('loader');
+            loader.classList.remove('hidden');
+            
+            const token = self.crypto.randomUUID();
+            
+            setTimeout(() => {
+                appData.votes[index]++;
+                appData.logs.unshift({ time: new Date().toLocaleTimeString(), paslon: index + 1, token: token });
+                
+                save();
+                if(chart) {
+                    chart.data.datasets[0].data = appData.votes;
+                    chart.update();
+                }
+                renderLogs();
+
+                loader.classList.add('hidden');
+                alert("SUKSES! Suara Masuk.\nToken: " + token);
+            }, 1000);
+        }
+
+        // --- MANAJEMEN CONFIG (NAMA & FOTO) ---
+        function loadConfig() {
+            appConfig.names.forEach((name, i) => {
+                document.getElementById('display-name-' + i).innerText = name;
+                document.getElementById('edit-name-' + i).value = name;
+            });
+            appConfig.photos.forEach((img, i) => {
+                if(img) document.getElementById('display-img-' + i).src = img;
+            });
+            renderLogs();
+        }
+
+        function updateProfile(index) {
+            appConfig.names[index] = document.getElementById('edit-name-' + index).value;
+            document.getElementById('display-name-' + index).innerText = appConfig.names[index];
+            save();
+        }
+
+        function uploadPhoto(event, index) {
+            const reader = new FileReader();
+            reader.onload = function() {
+                appConfig.photos[index] = reader.result;
+                document.getElementById('display-img-' + index).src = reader.result;
+                save();
+            }
+            reader.readAsDataURL(event.target.files[0]);
+        }
+
+        // --- UI & CHART ---
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById('tab-' + tab).classList.remove('hidden');
+            document.getElementById('btn-voting').classList.toggle('active-tab', tab === 'voting');
+            document.getElementById('btn-hasil').classList.toggle('active-tab', tab === 'hasil');
+        }
+
+        function login() {
+            if(document.getElementById('pass-input').value === "admin123") {
+                document.getElementById('auth-section').classList.add('hidden');
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+                setTimeout(() => chart.update(), 100);
+            } else { alert("Sandi Salah!"); }
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('liveChart').getContext('2d');
+            chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['01', '02', '03'],
+                    datasets: [{
+                        label: 'Suara',
+                        data: appData.votes,
+                        backgroundColor: ['#4f46e5', '#f59e0b', '#e11d48'],
+                        borderRadius: 10
+                    }]
+                },
+                options: { maintainAspectRatio: false }
+            });
+        }
+
+        function renderLogs() {
+            const list = document.getElementById('log-list');
+            if(!list) return;
+            list.innerHTML = appData.logs.map(l => `
+                <div class="border-b border-slate-800 pb-2">
+                    <span class="text-slate-500">[${l.time}]</span> PASLON 0${l.paslon}<br>
+                    <span class="text-[8px] text-indigo-400 italic">${l.token}</span>
+                </div>
+            `).join('');
+        }
+
+        function resetData() {
+            if(confirm("HAPUS SEMUA SUARA? Tindakan ini tidak bisa dibatalkan.")) {
+                appData = { votes: [0, 0, 0], logs: [] };
+                save();
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
